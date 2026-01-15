@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DARKZ | WindUI Visual Builder</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #020617;
+            --panel: #05060a;
+            --border: #1e293b;
+            --accent: #7c3aed;
+            --text: #f8fafc;
+            --subtext: #94a3b8;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); overflow: hidden; display: flex; height: 100vh; }
+
+        /* SIDEBAR NAVIGATION */
+        .sidebar { width: 220px; background: var(--panel); border-right: 1px solid var(--border); padding: 20px; display: flex; flex-direction: column; }
+        .brand { font-weight: 800; font-size: 18px; letter-spacing: 2px; color: var(--accent); margin-bottom: 30px; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 8px; cursor: pointer; color: var(--subtext); transition: 0.2s; margin-bottom: 5px; }
+        .nav-item:hover, .nav-item.active { background: #1e293b; color: #fff; }
+
+        /* EDITOR LAYOUT */
+        .editor-container { flex: 1; display: flex; flex-direction: column; }
+        .header { height: 60px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; background: #0f172a; }
+
+        .main-content { flex: 1; display: flex; overflow: hidden; }
+
+        /* TOOLBOX */
+        .toolbox { width: 260px; background: var(--panel); border-right: 1px solid var(--border); padding: 20px; overflow-y: auto; }
+        .tool-group { margin-bottom: 25px; }
+        .tool-group h4 { font-size: 11px; text-transform: uppercase; color: var(--subtext); margin-bottom: 10px; letter-spacing: 1px; }
+        .tool-btn { width: 100%; padding: 10px; background: #0f172a; border: 1px solid var(--border); border-radius: 6px; color: #fff; text-align: left; display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 8px; transition: 0.2s; }
+        .tool-btn:hover { border-color: var(--accent); background: #1e1b4b; }
+
+        /* VISUAL CANVAS */
+        .canvas { flex: 1; padding: 40px; background: radial-gradient(circle at center, #1e1b4b 0%, #020617 100%); display: flex; flex-direction: column; align-items: center; overflow-y: auto; }
+        .winui-window { width: 550px; min-height: 350px; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; display: flex; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+        .winui-sidebar { width: 160px; border-right: 1px solid rgba(255,255,255,0.05); padding: 15px; }
+        .winui-main { flex: 1; padding: 20px; }
+        .winui-tab-btn { padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; color: var(--subtext); }
+        .winui-tab-btn.active { background: rgba(255,255,255,0.05); color: #fff; border-left: 3px solid var(--accent); }
+        
+        /* CODE PREVIEW PANEL */
+        .code-panel { width: 400px; background: #05060a; border-left: 1px solid var(--border); display: flex; flex-direction: column; }
+        .code-header { padding: 15px; background: #0f172a; font-size: 12px; display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); }
+        #lua-output { flex: 1; padding: 15px; font-family: 'Consolas', monospace; font-size: 12px; color: #a5b4fc; white-space: pre; overflow: auto; line-height: 1.5; }
+
+        /* DYNAMIC ELEMENTS */
+        .preview-section { margin-bottom: 20px; }
+        .section-title { font-size: 11px; color: var(--subtext); margin-bottom: 8px; text-transform: uppercase; }
+        .preview-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+        
+        .export-btn { background: var(--accent); border: 0; color: #fff; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand">DARKZ</div>
+        <div class="nav-item"><i data-lucide="layout"></i> Dashboard</div>
+        <div class="nav-item active"><i data-lucide="hammer"></i> UI Builder</div>
+        <div class="nav-item"><i data-lucide="code"></i> Scripts</div>
+        <div class="nav-item"><i data-lucide="settings"></i> Settings</div>
+    </div>
+
+    <div class="editor-container">
+        <div class="header">
+            <div><strong>Visual Script Builder</strong> <span style="color:var(--subtext); font-size:12px; margin-left:10px;">v2.0 WindUI Edition</span></div>
+            <button class="export-btn" onclick="copyCode()"><i data-lucide="copy"></i> Copy Lua Code</button>
+        </div>
+
+        <div class="main-content">
+            <div class="toolbox">
+                <div class="tool-group">
+                    <h4>Structure</h4>
+                    <button class="tool-btn" onclick="addTab()"><i data-lucide="plus-circle"></i> Add Tab</button>
+                    <button class="tool-btn" onclick="addSection()"><i data-lucide="list"></i> Add Section</button>
+                </div>
+                <div class="tool-group">
+                    <h4>Elements</h4>
+                    <button class="tool-btn" onclick="addElement('Button', 'mouse-pointer-2')"><i data-lucide="mouse-pointer-2"></i> Button</button>
+                    <button class="tool-btn" onclick="addElement('Toggle', 'toggle-right')"><i data-lucide="toggle-right"></i> Toggle</button>
+                    <button class="tool-btn" onclick="addElement('Slider', 'sliders')"><i data-lucide="sliders"></i> Slider</button>
+                    <button class="tool-btn" onclick="addElement('Dropdown', 'chevron-down')"><i data-lucide="chevron-down"></i> Dropdown</button>
+                    <button class="tool-btn" onclick="addElement('Input', 'type')"><i data-lucide="type"></i> Text Input</button>
+                </div>
+            </div>
+
+            <div class="canvas">
+                <div class="winui-window" id="window-preview">
+                    <div class="winui-sidebar" id="sidebar-tabs">
+                        </div>
+                    <div class="winui-main" id="main-view">
+                        <div style="color:var(--subtext); text-align:center; margin-top:100px;">
+                            <i data-lucide="sparkles" style="width:40px; height:40px; opacity:0.2;"></i>
+                            <p>Start by adding a Tab</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-panel">
+                <div class="code-header">
+                    <span>LIVE LUA OUTPUT</span>
+                    <span style="color:var(--accent)">windui.lua</span>
+                </div>
+                <div id="lua-output"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let STATE = {
+            title: "Darkz Hub",
+            tabs: []
+        };
+        let activeTabIdx = 0;
+
+        function addTab() {
+            const name = prompt("Tab Name:", "Main") || "Main";
+            const icon = prompt("Lucide Icon (home, zap, shield, search):", "home") || "home";
+            STATE.tabs.push({ name, icon, sections: [] });
+            activeTabIdx = STATE.tabs.length - 1;
+            updateAll();
+        }
+
+        function addSection() {
+            if (STATE.tabs.length === 0) return alert("Add a tab first!");
+            const name = prompt("Section Name:", "Features") || "Features";
+            STATE.tabs[activeTabIdx].sections.push({ name, elements: [] });
+            updateAll();
+        }
+
+        function addElement(type, icon) {
+            if (STATE.tabs.length === 0 || STATE.tabs[activeTabIdx].sections.length === 0) 
+                return alert("Add a section first!");
+            
+            const title = prompt(`${type} Title:`, `New ${type}`) || `New ${type}`;
+            const sections = STATE.tabs[activeTabIdx].sections;
+            sections[sections.length - 1].elements.push({ type, title, icon });
+            updateAll();
+        }
+
+        function updateAll() {
+            renderCanvas();
+            renderLua();
+            lucide.createIcons();
+        }
+
+        function renderCanvas() {
+            const sidebar = document.getElementById('sidebar-tabs');
+            const main = document.getElementById('main-view');
+            
+            sidebar.innerHTML = `<div style="font-size:10px; font-weight:bold; color:var(--accent); margin-bottom:15px; letter-spacing:1px;">${STATE.title.toUpperCase()}</div>`;
+            
+            STATE.tabs.forEach((tab, i) => {
+                const btn = document.createElement('div');
+                btn.className = `winui-tab-btn ${i === activeTabIdx ? 'active' : ''}`;
+                btn.innerHTML = `<i data-lucide="${tab.icon}" style="width:14px;"></i> ${tab.name}`;
+                btn.onclick = () => { activeTabIdx = i; updateAll(); };
+                sidebar.appendChild(btn);
+            });
+
+            if (STATE.tabs[activeTabIdx]) {
+                main.innerHTML = "";
+                STATE.tabs[activeTabIdx].sections.forEach(sec => {
+                    const secDiv = document.createElement('div');
+                    secDiv.className = "preview-section";
+                    secDiv.innerHTML = `<div class="section-title">${sec.name}</div>`;
+                    
+                    sec.elements.forEach(el => {
+                        secDiv.innerHTML += `
+                            <div class="preview-item">
+                                <span><i data-lucide="${el.icon}" style="width:12px; margin-right:8px; vertical-align:middle;"></i>${el.title}</span>
+                                <div style="width:30px; height:15px; background:var(--accent); border-radius:10px; opacity:0.5;"></div>
+                            </div>`;
+                    });
+                    main.appendChild(secDiv);
+                });
+            }
+        }
+
+        function renderLua() {
+            let lua = `local WindUI = loadstring(game:HttpGet("https://tree-hub.vercel.app/api/library/windui"))()\n\n`;
+            lua += `local Window = WindUI:CreateWindow({\n    Title = "${STATE.title}",\n    Icon = "rbxassetid://123456789",\n    Author = "Darkz",\n    Folder = "WindUI_Configs"\n})\n\n`;
+
+            STATE.tabs.forEach((tab, tIdx) => {
+                const tVar = `Tab_${tIdx}`;
+                lua += `local ${tVar} = Window:Tab({\n    Title = "${tab.name}",\n    Icon = "${tab.icon}"\n})\n\n`;
+                
+                tab.sections.forEach((sec, sIdx) => {
+                    const sVar = `Sec_${tIdx}_${sIdx}`;
+                    lua += `local ${sVar} = ${tVar}:Section({ Title = "${sec.name}" })\n\n`;
+                    
+                    sec.elements.forEach(el => {
+                        lua += `${sVar}:${el.type}({\n    Title = "${el.title}",\n    Callback = function(v)\n        print("${el.title} set to: ", v)\n    end\n})\n\n`;
+                    });
+                });
+            });
+            document.getElementById('lua-output').textContent = lua;
+        }
+
+        function copyCode() {
+            const code = document.getElementById('lua-output').textContent;
+            navigator.clipboard.writeText(code);
+            alert("WindUI Script Copied!");
+        }
+
+        lucide.createIcons();
+    </script>
+</body>
+                      </html>
